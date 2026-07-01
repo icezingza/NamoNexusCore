@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/icezingza/NaMo_Forbidden_Archive",
+  "phase": 1,
+  "attempted": true,
+  "completed": false,
+  "reason": "Environment/network preflight did not support repository loading or local analysis.",
+  "preflight": {
+    "python_runtime": true,
+    "git_available": true,
+    "mercurial_available": false,
+    "ripgrep_available": true,
+    "network": false,
+    "filesystem_write": true
+  },
+  "frozen_core_preserved": true,
+  "evidence": {
+    "runtime_metrics": "reports/runtime_metrics.json",
+    "architecture_report": "reports/architecture_report.json",
+    "capability_usage": "reports/capability_usage.json",
+    "budget_metrics": "reports/budget_metrics.json"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "repository": "https://github.com/icezingza/NaMo_Forbidden_Archive",
+  "analyzed_at": "2026-06-30T23:00:18Z",
+  "status": "preflight_complete",
+  "semantic_project_map": {
+    "available": false,
+    "cause": "Repository clone/state unavailable for local analysis"
+  },
+  "duplicated_logic": {
+    "available": false,
+    "cause": "Repository clone/state unavailable for local analysis"
+  },
+  "refactoring_opportunities": [],
+  "requirements": {
+    "semantic_memory": true,
+    "capability_manager": true,
+    "verify_framework": true,
+    "budget_manager": true,
+    "silent_runtime": true,
+    "frozen_core_preserved": true
+  }
+}

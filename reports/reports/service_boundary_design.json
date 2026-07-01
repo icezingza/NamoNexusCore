@@ -1,0 +1,212 @@
+{
+  "repository": "/data/data/com.termux/files/home/NaMo_Forbidden_Archive",
+  "design_mode": "ANALYSIS_ONLY",
+  "constraints": [
+    "NO_SOURCE_CODE_MODIFICATIONS",
+    "NO_REFACTOR",
+    "READ_ONLY"
+  ],
+  "service_interface_layer": {
+    "name": "EmotionServiceInterface",
+    "methods": [
+      {
+        "name": "analyze",
+        "input": {
+          "type": "string",
+          "contract": "user_emotion_text"
+        },
+        "output": {
+          "type": "AnalysisResult",
+          "fields": [
+            "state",
+            "intensity",
+            "infection_status"
+          ]
+        },
+        "error_contract": "Raises ServiceError on invalid input"
+      },
+      {
+        "name": "infect",
+        "input": {
+          "type": "string",
+          "contract": "emotion_text"
+        },
+        "output": {
+          "type": "InfectionResult",
+          "fields": [
+            "infected_desire",
+            "timestamp",
+            "mode"
+          ]
+        },
+        "error_contract": "Raises PermissionError if target is protected"
+      },
+      {
+        "name": "overload",
+        "input": {
+          "type": "integer",
+          "contract": "intensity_level >= 1"
+        },
+        "output": {
+          "type": "OverloadResult",
+          "fields": [
+            "level",
+            "status",
+            "message"
+          ]
+        },
+        "error_contract": "Raises ValueError if intensity < 1"
+      }
+    ]
+  },
+  "adapter_layer": {
+    "description": "Maps current direct calls into service abstraction without changing existing modules.",
+    "adapters": [
+      {
+        "name": "EmotionEngineAdapter",
+        "source": "app.py",
+        "target": "Core_Scripts/emotion_parasite_engine.py",
+        "method_mapping": [
+          "analyze_and_infect_emotions(user_data) -> EmotionServiceInterface.infect(user_emotion_text)",
+          "trigger_emotional_overload(intensity_level) -> EmotionServiceInterface.overload(intensity_level)"
+        ],
+        "notes": "Adapter wraps current engine; app.py calls only interface"
+      },
+      {
+        "name": "BehaviorCoreAdapter",
+        "source": "app.py",
+        "target": "Core_Scripts/forbidden_behavior_core.py",
+        "method_mapping": [
+          "handle_input(user_input) -> BehaviorServiceInterface.dispatch(user_input)",
+          "activate_dark_mode(command) -> BehaviorServiceInterface.activate(command)",
+          "respond_with_layers(user_input) -> BehaviorServiceInterface.respond(user_input)"
+        ],
+        "notes": "Future expansion; current endpoints may not use all methods"
+      }
+    ]
+  },
+  "event_flow": {
+    "enabled": true,
+    "events": [
+      {
+        "name": "request.received",
+        "source": "app.py endpoint",
+        "payload": {
+          "endpoint": "string",
+          "input": "object"
+        }
+      },
+      {
+        "name": "service.invoke",
+        "source": "EmotionServiceInterface",
+        "payload": {
+          "method": "string",
+          "arguments": "object"
+        }
+      },
+      {
+        "name": "result.computed",
+        "source": "EmotionEngineAdapter",
+        "payload": {
+          "method": "string",
+          "output": "object",
+          "duration_ms": "number"
+        }
+      },
+      {
+        "name": "response.sent",
+        "source": "app.py endpoint",
+        "payload": {
+          "status_code": "number",
+          "body": "object"
+        }
+      }
+    ]
+  },
+  "naos_integration_points": {
+    "capability_injection": {
+      "capability_id": "emotion_engine",
+      "entrypoints": [
+        "/infect -> emotion_engine.infect",
+        "/omega -> behavior_core.activate_dark_mode",
+        "emotion overload -> emotion_engine.overload"
+      ],
+      "permission_policy": {
+        "required": [
+          "shell",
+          "process",
+          "filesystem"
+        ],
+        "audit": true
+      }
+    },
+    "isolation_sandbox_compatibility": {
+      "status": "PENDING",
+      "required": [
+        "Wrap engine functions into Capability providers",
+        "Expose only invoke() to NAOS runtime",
+        "Disable direct module import from app.py"
+      ]
+    },
+    "semantic_routing_hooks": {
+      "intent_map": [
+        {
+          "intent": "infection",
+          "capability": "emotion_engine.infect",
+          "fallback": "behavior_core.activate_dark_mode"
+        },
+        {
+          "intent": "mode_activation",
+          "capability": "behavior_core.activate_dark_mode",
+          "fallback": ""
+        }
+      ]
+    }
+  },
+  "architecture_diagram": {
+    "before": [
+      "app.py",
+      "  |-- FastAPI",
+      "  |-- /infect --+",
+      "  |             |",
+      "  +-- analyze_and_infect_emotions() ---> Core_Scripts/emotion_parasite_engine.py",
+      "  |",
+      "  +-- /omega --> handle_input() --> forbidden_behavior_core.py"
+    ],
+    "after": [
+      "app.py",
+      "  |-- FastAPI",
+      "  |-- /infect --+",
+      "  |             |",
+      "  +-- EmotionServiceInterface.infect()",
+      "                 |",
+      "                 +-- EmotionEngineAdapter",
+      "                        |",
+      "                        +-- Core_Scripts/emotion_parasite_engine.py",
+      "",
+      "app.py",
+      "  |",
+      "  +-- BehaviorServiceInterface.activate()",
+      "        |",
+      "        +-- BehaviorCoreAdapter",
+      "                |",
+      "                +-- Core_Scripts/forbidden_behavior_core.py",
+      "",
+      "NAOS Runtime",
+      "  |-- Capability Manager",
+      "        |-- emotion_engine capability",
+      "        |-- behavior_core capability",
+      "        |-- permission policy",
+      "        |-- audit log"
+    ]
+  },
+  "risk_of_change": {
+    "overall": "LOW",
+    "factors": [
+      "Adapter pattern preserves existing engine behavior",
+      "No change to app.py routing logic required",
+      "Event flow can be added as decorator without touching modules",
+      "Full NAOS isolation readiness is deferred"
+    ]
+  }
+}

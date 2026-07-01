@@ -1,0 +1,133 @@
+{
+  "repository": "/data/data/com.termux/files/home/NaMo_Forbidden_Archive",
+  "mode": "OFFLINE_ANALYSIS_ONLY",
+  "constraints": [
+    "NO_SOURCE_CODE_MODIFICATIONS",
+    "NO_REFACTOR",
+    "NO_RUNTIME_EXECUTION",
+    "READ_ONLY"
+  ],
+  "modules": [
+    {
+      "path": "app.py",
+      "classification": "Application layer",
+      "details": "FastAPI application exposing /, /infect, /omega."
+    },
+    {
+      "path": "Core_Scripts/emotion_parasite_engine.py",
+      "classification": "Behavioral engine",
+      "details": "Emotion analysis and infection simulation."
+    },
+    {
+      "path": "Core_Scripts/forbidden_behavior_core.py",
+      "classification": "Behavioral engine",
+      "details": "Command handling, dark mode activation, layered response generation."
+    },
+    {
+      "path": "requirements.txt",
+      "classification": "Infrastructure layer",
+      "details": "Dependency declarations."
+    },
+    {
+      "path": "Dockerfile",
+      "classification": "Infrastructure layer",
+      "details": "Containerization definition."
+    }
+  ],
+  "coupling_matrix": {
+    "app.py -> Core_Scripts/emotion_parasite_engine.py": {
+      "type": "direct_module_import",
+      "severity": "HIGH",
+      "impact": "app.py cannot load without emotion_parasite_engine; changes to engine semantics break API contract immediately"
+    },
+    "app.py -> fastapi": {
+      "type": "framework_dependency",
+      "severity": "MEDIUM",
+      "impact": "web framework coupling prevents lightweight non-web reuse"
+    },
+    "app.py -> pydantic": {
+      "type": "framework_dependency",
+      "severity": "MEDIUM",
+      "impact": "validation layer coupled to web request model"
+    },
+    "app.py -> dotenv": {
+      "type": "config_dependency",
+      "severity": "LOW",
+      "impact": "environment secret loading depends on file presence"
+    },
+    "Core_Scripts/emotion_parasite_engine.py -> Core_Scripts/forbidden_behavior_core.py": {
+      "type": "none",
+      "severity": "NONE",
+      "impact": "No direct import detected in scanned files"
+    }
+  },
+  "direct_imports_into_Core_Scripts/emotion_parasite_engine.py": [],
+  "direct_usage_from_app_py": [
+    "from Core_Scripts.emotion_parasite_engine import analyze_and_infect_emotions",
+    "/infect endpoint invokes analyze_and_infect_emotions"
+  ],
+  "decoupling_strategy": {
+    "service_boundary_layer": "Introduce a service interface for emotion operations: engine/interface.py with methods analyze, infect, overload.",
+    "interface_abstraction_layer": "Implement adapter classes: engine_adapter.py wrapping current engine behavior; app.py depends only on interface.",
+    "event_driven_separation": "Emit events from endpoints and behavioral core: infection_started, mode_activated, overload_triggered; handlers become replaceable plugins.",
+    "capability_injection": "Register behavioral operations as NAOS capabilities so runtime can enforce permissions and auditing.",
+    "isolation_readiness": "Each behavioral module should run inside NAOS AgentContext/Sandbox and expose safe invoke() only."
+  },
+  "refactor_map": {
+    "before": [
+      "app.py -> Core_Scripts.emotion_parasite_engine",
+      "app.py -> FastAPI -> HTTP transport",
+      "Core scripts share package namespace implicitly"
+    ],
+    "after": [
+      "app.py -> service_interface -> engine_adapter -> Core_Scripts.emotion_parasite_engine",
+      "app.py -> service_interface -> behavior_adapter -> Core_Scripts.forbidden_behavior_core",
+      "Events flow via event_bus.py instead of direct function calls"
+    ]
+  },
+  "refactor_priority": [
+    {
+      "priority": 1,
+      "item": "Extract service interface for behavioral engines",
+      "risk": "LOW",
+      "reason": "Adds indirection without changing engine behavior"
+    },
+    {
+      "priority": 2,
+      "item": "Introduce event bus for command and infection events",
+      "risk": "MEDIUM",
+      "reason": "Requires consistent event schema across modules"
+    },
+    {
+      "priority": 3,
+      "item": "Isolate behavioral engines into NAOS sandboxed capabilities",
+      "risk": "HIGH",
+      "reason": "Changes runtime trust model and invocation contract"
+    }
+  ],
+  "naos_compatibility_improvements": {
+    "isolation_readiness": {
+      "status": "NOT_READY",
+      "action": "Wrap engine functions as Capability providers with invoke() contract"
+    },
+    "capability_injection_points": [
+      "/infect -> capability:emotion_engine.infect",
+      "/omega -> capability:behavior_core.activate_dark_mode",
+      "emotion overload -> capability:emotion_engine.overload"
+    ],
+    "semantic_routing_hooks": [
+      "Map 'infection' intent to emotion engine capability",
+      "Map 'mode activation' intent to behavior core capability"
+    ],
+    "runtime_simulation_notes": "Current structure would require permission policy for [exec, shell] if kept direct; capability layer reduces required permissions"
+  },
+  "risk_of_change": {
+    "overall": "MEDIUM",
+    "factors": [
+      "Small codebase reduces blast radius",
+      "Direct import from app.py limits swap safety",
+      "Media assets increase packaging complexity",
+      "Dockerfile may mislead deployment expectations on Termux"
+    ]
+  }
+}

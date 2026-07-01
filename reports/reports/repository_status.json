@@ -1,0 +1,62 @@
+{
+  "checked_at": "2026-07-01 06:05:09",
+  "repository": {
+    "url": "https://github.com/icezingza/NaMo_Forbidden_Archive",
+    "mode": "REMOTE",
+    "local": {
+      "path": "/data/data/com.termux/files/home",
+      "is_repository": false,
+      "kind": "none"
+    },
+    "remote_reachable": true,
+    "git_available": true
+  },
+  "score": 100,
+  "total": 7,
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "name": "repository_registry",
+      "passed": true,
+      "message": "ok",
+      "duration_sec": 0.0005
+    },
+    {
+      "name": "repository_provider_file",
+      "passed": true,
+      "message": "path=/data/data/com.termux/files/home/.hermes/NAOS/capabilities/providers/repository.py",
+      "duration_sec": 0.0001
+    },
+    {
+      "name": "repository_in_manager",
+      "passed": true,
+      "message": "ok",
+      "duration_sec": 0.0633
+    },
+    {
+      "name": "local_detection",
+      "passed": true,
+      "message": "{\"path\": \"/data/data/com.termux/files/home\", \"is_repository\": false, \"kind\": \"none\"}",
+      "duration_sec": 0.0646
+    },
+    {
+      "name": "git_availability",
+      "passed": true,
+      "message": "bin=/data/data/com.termux/files/usr/bin/git",
+      "duration_sec": 0.0825
+    },
+    {
+      "name": "remote_availability",
+      "passed": true,
+      "message": "reachable",
+      "duration_sec": 0.2927
+    },
+    {
+      "name": "repository_mode",
+      "passed": true,
+      "message": "mode=REMOTE",
+      "duration_sec": 0.2928
+    }
+  ]
+}

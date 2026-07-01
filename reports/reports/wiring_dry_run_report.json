@@ -1,0 +1,324 @@
+{
+  "repository": "/data/data/com.termux/files/home/NaMo_Forbidden_Archive",
+  "simulation_mode": "LOGICAL_TRACE_ONLY",
+  "constraints": [
+    "NO_SOURCE_CODE_MODIFICATIONS",
+    "NO_REFACTOR",
+    "NO_RUNTIME_EXECUTION",
+    "READ_ONLY"
+  ],
+  "simulated_request_flows": [
+    {
+      "flow_id": "FLOW_INFECT",
+      "endpoint": "POST /infect",
+      "trace": [
+        {
+          "step": 1,
+          "actor": "app.py",
+          "event": "request.received",
+          "action": "receive HTTP POST",
+          "status": "PASS",
+          "notes": "FastAPI parses JSON body into EmotionInput"
+        },
+        {
+          "step": 2,
+          "actor": "app.py",
+          "event": "dependency_injection",
+          "action": "resolve EmotionServiceInterface from container",
+          "status": "PASS",
+          "notes": "interface reference available in module scope"
+        },
+        {
+          "step": 3,
+          "actor": "EmotionServiceInterface",
+          "event": "service.invoke",
+          "action": "infect(user_emotion_text)",
+          "status": "PASS",
+          "notes": "input contract satisfied: string"
+        },
+        {
+          "step": 4,
+          "actor": "EmotionEngineAdapter",
+          "event": "adapter_call",
+          "action": "analyze_and_infect_emotions(user_emotion_text)",
+          "status": "PASS",
+          "notes": "adapter translates interface call to engine signature"
+        },
+        {
+          "step": 5,
+          "actor": "Core_Scripts/emotion_parasite_engine.py",
+          "event": "engine_execution",
+          "action": "return infected_desire",
+          "status": "PASS",
+          "notes": "current implementation returns string"
+        },
+        {
+          "step": 6,
+          "actor": "EmotionEngineAdapter",
+          "event": "result.computed",
+          "action": "map to InfectionResult",
+          "status": "WARN",
+          "notes": "current engine returns plain string, not structured InfectionResult"
+        },
+        {
+          "step": 7,
+          "actor": "EmotionServiceInterface",
+          "event": "response_ready",
+          "action": "return InfectionResult",
+          "status": "PASS",
+          "notes": "interface contract requires InfectionResult fields"
+        },
+        {
+          "step": 8,
+          "actor": "app.py",
+          "event": "response.sent",
+          "action": "return HTTP JSON",
+          "status": "PASS",
+          "notes": "FastAPI serializes response"
+        }
+      ],
+      "overall_status": "PASS_WITH_WARN"
+    },
+    {
+      "flow_id": "FLOW_OMEGA",
+      "endpoint": "GET /omega",
+      "trace": [
+        {
+          "step": 1,
+          "actor": "app.py",
+          "event": "request.received",
+          "action": "receive HTTP GET",
+          "status": "PASS",
+          "notes": "no input required"
+        },
+        {
+          "step": 2,
+          "actor": "app.py",
+          "event": "dependency_injection",
+          "action": "resolve BehaviorServiceInterface",
+          "status": "PASS",
+          "notes": "interface reference available"
+        },
+        {
+          "step": 3,
+          "actor": "BehaviorServiceInterface",
+          "event": "service.invoke",
+          "action": "activate('!omega')",
+          "status": "PASS",
+          "notes": "input contract satisfied"
+        },
+        {
+          "step": 4,
+          "actor": "BehaviorCoreAdapter",
+          "event": "adapter_call",
+          "action": "activate_dark_mode('!omega')",
+          "status": "PASS",
+          "notes": "adapter maps method correctly"
+        },
+        {
+          "step": 5,
+          "actor": "Core_Scripts/forbidden_behavior_core.py",
+          "event": "engine_execution",
+          "action": "print response",
+          "status": "FAIL",
+          "notes": "current implementation prints to stdout and returns None; interface contract requires ResponseResult with message"
+        },
+        {
+          "step": 6,
+          "actor": "BehaviorCoreAdapter",
+          "event": "result.computed",
+          "action": "map to ResponseResult",
+          "status": "FAIL",
+          "notes": "cannot map from None / print-only output"
+        },
+        {
+          "step": 7,
+          "actor": "app.py",
+          "event": "response.sent",
+          "action": "return HTTP JSON",
+          "status": "BLOCKED",
+          "notes": "blocked by step 6 failure"
+        }
+      ],
+      "overall_status": "FAIL"
+    }
+  ],
+  "dependency_injection_validation": {
+    "parameter_passing": {
+      "infect_flow": {
+        "input": "string from HTTP body",
+        "adapter_transform": "pass-through",
+        "engine_parameter": "user_data (string)",
+        "status": "PASS",
+        "mismatch": false
+      },
+      "omega_flow": {
+        "input": "none",
+        "adapter_transform": "constant string '!omega'",
+        "engine_parameter": "command (string)",
+        "status": "PASS",
+        "mismatch": false
+      }
+    },
+    "interface_contract_compliance": {
+      "EmotionServiceInterface.infect": {
+        "expected_output": "InfectionResult{infected_desire, timestamp, mode}",
+        "actual_engine_output": "string",
+        "compliance": "FAIL",
+        "gap": "engine returns plain string; adapter must construct InfectionResult"
+      },
+      "BehaviorServiceInterface.activate": {
+        "expected_output": "ResponseResult{status, message}",
+        "actual_engine_output": "None (print-only)",
+        "compliance": "FAIL",
+        "gap": "engine does not return value; adapter cannot construct ResponseResult without engine change"
+      }
+    }
+  },
+  "event_flow_simulation": {
+    "happy_path": {
+      "sequence": [
+        "request.received",
+        "service.invoke",
+        "adapter_call",
+        "engine_execution",
+        "result.computed",
+        "response.sent"
+      ],
+      "status": "PARTIAL",
+      "notes": "infect flow reaches response.sent; omega flow fails at engine_execution"
+    },
+    "error_fallback": {
+      "permission_error": {
+        "source": "Capability Manager",
+        "event": "error.raised",
+        "propagation": "exception_handler -> 403",
+        "status": "PASS"
+      },
+      "service_error": {
+        "source": "EmotionEngineAdapter",
+        "event": "error.raised",
+        "propagation": "exception_handler -> 500",
+        "status": "PASS"
+      },
+      "invalid_input": {
+        "source": "EmotionServiceInterface",
+        "event": "error.raised",
+        "propagation": "exception_handler -> 400",
+        "status": "PASS"
+      }
+    }
+  },
+  "capability_injection_compatibility": {
+    "capability_manager_interaction": {
+      "emotion_engine": {
+        "capability_id": "emotion_engine",
+        "invoke_contract": "invoke(method, payload)",
+        "app_integration": "app.py calls capability_manager.invoke('emotion_engine', {method: 'infect', payload: {...}})",
+        "status": "PASS",
+        "notes": "compatible with current CapabilityManager.invoke API"
+      },
+      "behavior_core": {
+        "capability_id": "behavior_core",
+        "invoke_contract": "invoke(method, payload)",
+        "app_integration": "app.py calls capability_manager.invoke('behavior_core', {method: 'activate', payload: {command: '!omega'}})",
+        "status": "PASS",
+        "notes": "compatible with current CapabilityManager.invoke API"
+      }
+    },
+    "isolation_sandbox_compatibility": {
+      "status": "PENDING",
+      "blocker": "Core engines are not currently wrapped as Capability providers",
+      "required_action": "register emotion_engine and behavior_core providers with invoke() contract",
+      "notes": "Capability Manager supports provider pattern but engines do not implement it yet"
+    },
+    "semantic_router_hook_behavior": {
+      "intent_infection": {
+        "intent": "infection",
+        "hook": "semantic router classifies request, maps to capability_id",
+        "status": "PASS",
+        "notes": "routing logic can be added before capability resolution"
+      },
+      "intent_mode_activation": {
+        "intent": "mode_activation",
+        "hook": "semantic router classifies request, maps to capability_id",
+        "status": "PASS",
+        "notes": "routing logic can be added before capability resolution"
+      }
+    }
+  },
+  "failure_points": [
+    {
+      "id": "FP-001",
+      "type": "missing_binding",
+      "severity": "HIGH",
+      "location": "app.py:/omega -> BehaviorServiceInterface.activate",
+      "description": "Current app.py does not call /omega through service interface; handler is missing",
+      "impact": "omega mode still uses direct function call, bypassing new layer"
+    },
+    {
+      "id": "FP-002",
+      "type": "contract_mismatch",
+      "severity": "HIGH",
+      "location": "Core_Scripts/emotion_parasite_engine.py",
+      "description": "Engine returns plain string; interface expects structured InfectionResult",
+      "impact": "adapter must construct result object; not transparent"
+    },
+    {
+      "id": "FP-003",
+      "type": "contract_mismatch",
+      "severity": "HIGH",
+      "location": "Core_Scripts/forbidden_behavior_core.py",
+      "description": "Engine prints to stdout and returns None; interface expects ResponseResult",
+      "impact": "direct integration impossible without engine modification"
+    },
+    {
+      "id": "FP-004",
+      "type": "circular_dependency_risk",
+      "severity": "LOW",
+      "location": "event_bus -> service interface",
+      "description": "If event emitter also requires interface, circular reference may form",
+      "impact": "can be avoided with weak reference or callback pattern"
+    },
+    {
+      "id": "FP-005",
+      "type": "event_propagation_issue",
+      "severity": "MEDIUM",
+      "location": "global exception handler",
+      "description": "FastAPI exception handler must intercept adapter and engine exceptions consistently",
+      "impact": "unhandled exceptions may leak internal details or bypass audit events"
+    }
+  ],
+  "rollback_strategy": {
+    "phases": [
+      {
+        "phase": 1,
+        "trigger": "Contract mismatch in FP-002 or FP-003",
+        "action": "disable adapter layer, restore direct engine imports in app.py"
+      },
+      {
+        "phase": 2,
+        "trigger": "Event propagation failure FP-005",
+        "action": "remove event decorators, keep service interfaces active"
+      },
+      {
+        "phase": 3,
+        "trigger": "Isolation sandbox incompatibility",
+        "action": "revert to adapter-only mode, disable Capability Manager resolution"
+      }
+    ]
+  },
+  "overall_simulation_result": {
+    "status": "PARTIAL",
+    "passed_flows": 1,
+    "failed_flows": 1,
+    "critical_failures": 2,
+    "warnings": 1,
+    "blocked_items": [
+      "FP-001: missing /omega binding",
+      "FP-002: engine contract mismatch",
+      "FP-003: engine return value missing",
+      "FP-005: global exception handler coverage"
+    ]
+  }
+}

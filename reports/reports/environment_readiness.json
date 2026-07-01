@@ -1,0 +1,48 @@
+{
+  "checked_at": "2026-06-30T23:00:18Z",
+  "checks": {
+    "python": {
+      "available": true,
+      "path": "/data/data/com.termux/files/usr/bin/python",
+      "classification": "Environment"
+    },
+    "git": {
+      "available": true,
+      "path": "/data/data/com.termux/files/usr/bin/git",
+      "classification": "Environment"
+    },
+    "mercurial": {
+      "available": false,
+      "path": null,
+      "classification": "Missing dependency"
+    },
+    "ripgrep": {
+      "available": true,
+      "path": "/data/data/com.termux/files/usr/bin/rg",
+      "classification": "Environment"
+    },
+    "network": {
+      "results": [
+        {
+          "url": "https://github.com",
+          "status": 200,
+          "ok": true,
+          "duration_sec": 0.4745
+        },
+        {
+          "url": "https://objects.githubusercontent.com",
+          "ok": false,
+          "error": "HTTPError:HTTP Error 404: Not Found",
+          "duration_sec": 0.2481
+        }
+      ],
+      "classification": "Environment"
+    },
+    "path_write": {
+      "home_writable": true,
+      "naos_writable": true,
+      "reports_writable": true,
+      "classification": "Environment"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/icezingza/NaMo_Forbidden_Archive",
+  "profile": "strict",
+  "observed": {
+    "status": "preflight_only",
+    "budget_enforced": true,
+    "reason": "No agent budget was consumed because repository analysis did not run."
+  }
+}

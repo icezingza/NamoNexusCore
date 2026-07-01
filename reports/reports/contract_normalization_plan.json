@@ -1,0 +1,251 @@
+{
+  "repository": "/data/data/com.termux/files/home/NaMo_Forbidden_Archive",
+  "design_mode": "CONTRACT_NORMALIZATION_DESIGN_ONLY",
+  "constraints": [
+    "NO_CORE_ENGINE_MODIFICATIONS",
+    "NO_APP_PY_REFACTOR",
+    "NO_RUNTIME_EXECUTION",
+    "READ_ONLY"
+  ],
+  "standard_schemas": {
+    "InfectionResult": {
+      "fields": {
+        "infected_desire": "string",
+        "timestamp": "ISO8601 string",
+        "mode": "string"
+      },
+      "required": true,
+      "source_module": "Core_Scripts/emotion_parasite_engine.py",
+      "legacy_output": "string"
+    },
+    "ResponseResult": {
+      "fields": {
+        "status": "string",
+        "message": "string",
+        "data": "object | null"
+      },
+      "required": true,
+      "source_module": "Core_Scripts/forbidden_behavior_core.py",
+      "legacy_output": "None (print-only)"
+    },
+    "ErrorResult": {
+      "fields": {
+        "error": "string",
+        "code": "string",
+        "details": "object | null"
+      },
+      "required": true,
+      "source_module": "adapter layer",
+      "legacy_output": "N/A"
+    }
+  },
+  "response_normalizer": {
+    "description": "Converts legacy engine outputs into standard NAOS schema.",
+    "rules": [
+      {
+        "rule_id": "RN-001",
+        "input_type": "string",
+        "output_type": "InfectionResult",
+        "conversion": {
+          "infected_desire": "input as-is",
+          "timestamp": "generate current ISO8601",
+          "mode": "infer from context or default 'infect'"
+        },
+        "applies_to": "analyze_and_infect_emotions"
+      },
+      {
+        "rule_id": "RN-002",
+        "input_type": "None",
+        "output_type": "ResponseResult",
+        "conversion": {
+          "status": "success",
+          "message": "synthesize from known command mapping",
+          "data": "null"
+        },
+        "applies_to": "activate_dark_mode, respond_with_layers"
+      },
+      {
+        "rule_id": "RN-003",
+        "input_type": "exception",
+        "output_type": "ErrorResult",
+        "conversion": {
+          "error": "exception message",
+          "code": "exception class name",
+          "details": "stack trace or context object"
+        },
+        "applies_to": "any engine call"
+      }
+    ]
+  },
+  "adapter_wrapper_layer": {
+    "description": "Wraps core engine functions without modifying their logic.",
+    "wrappers": [
+      {
+        "name": "EmotionEngineAdapter",
+        "wraps": "Core_Scripts/emotion_parasite_engine.py:analyze_and_infect_emotions",
+        "contract": {
+          "input": "string",
+          "output": "InfectionResult"
+        },
+        "normalizer": "RN-001",
+        "behavior": "call original function, then apply RN-001 to output"
+      },
+      {
+        "name": "EmotionOverflowAdapter",
+        "wraps": "Core_Scripts/emotion_parasite_engine.py:trigger_emotional_overload",
+        "contract": {
+          "input": "integer",
+          "output": "ResponseResult"
+        },
+        "normalizer": "RN-002 with intensity context",
+        "behavior": "call original function, capture stdout effect, synthesize ResponseResult"
+      },
+      {
+        "name": "BehaviorCoreAdapter",
+        "wraps": "Core_Scripts/forbidden_behavior_core.py:activate_dark_mode",
+        "contract": {
+          "input": "string",
+          "output": "ResponseResult"
+        },
+        "normalizer": "RN-002",
+        "behavior": "call original function, inspect command mapping, synthesize message from modes dict"
+      },
+      {
+        "name": "BehaviorResponseAdapter",
+        "wraps": "Core_Scripts/forbidden_behavior_core.py:respond_with_layers",
+        "contract": {
+          "input": "string",
+          "output": "ResponseResult"
+        },
+        "normalizer": "RN-002",
+        "behavior": "call original function, synthesize fallback message if None"
+      }
+    ]
+  },
+  "legacy_to_naos_conversion_rules": {
+    "string_to_InfectionResult": {
+      "strategy": "adapter_wrap",
+      "preserve_legacy": true,
+      "add_fields": ["timestamp", "mode"],
+      "mode_inference": {
+        "default": "infect",
+        "keywords": {
+          "overload": "overload",
+          "omega": "omega",
+          "parasite": "parasite"
+        }
+      }
+    },
+    "None_to_ResponseResult": {
+      "strategy": "adapter_synthesize",
+      "preserve_legacy": false,
+      "method": "infer_response_from_command_or_input",
+      "fallback_message": "operation completed"
+    },
+    "print_side_effects": {
+      "strategy": "capture_and_forward",
+      "mechanism": "context manager or stdout redirection within adapter",
+      "preserve_legacy": true,
+      "forward_to": "event_bus as response.computed"
+    },
+    "exception_to_ErrorResult": {
+      "strategy": "catch_and_wrap",
+      "preserve_legacy": false,
+      "mapping": {
+        "ValueError": "VALIDATION_ERROR",
+        "PermissionError": "PERMISSION_ERROR",
+        "Exception": "INTERNAL_ERROR"
+      }
+    }
+  },
+  "minimal_injection_patch_points": [
+    {
+      "patch_id": "MP-001",
+      "location": "app.py:/infect endpoint",
+      "change": "replace direct import with interface reference",
+      "diff_concept": "from Core_Scripts...import analyze_and_infect_emotions -> interface = container.resolve('EmotionServiceInterface')",
+      "rollback": "restore direct import path"
+    },
+    {
+      "patch_id": "MP-002",
+      "location": "app.py:/omega endpoint",
+      "change": "add BehaviorServiceInterface resolution",
+      "diff_concept": "add interface = container.resolve('BehaviorServiceInterface') before handler",
+      "rollback": "remove interface resolution, keep direct call"
+    },
+    {
+      "patch_id": "MP-003",
+      "location": "module scope app.py",
+      "change": "register adapters in container",
+      "diff_concept": "container.register('EmotionEngineAdapter', EmotionEngineAdapter)",
+      "rollback": "unregister adapters"
+    }
+  ],
+  "compatibility_bridge_architecture": {
+    "layers": [
+      {
+        "layer": 1,
+        "name": "Legacy Engine",
+        "description": "Existing Core_Scripts/* modules, unchanged",
+        "contract": "internal functions with legacy signatures"
+      },
+      {
+        "layer": 2,
+        "name": "Adapter Wrapper",
+        "description": "Wraps layer 1, enforces new contract",
+        "contract": "invoke(method, payload) -> StandardResult"
+      },
+      {
+        "layer": 3,
+        "name": "Response Normalizer",
+        "description": "Converts layer 2 outputs into standard schemas",
+        "contract": "normalize(output, context) -> InfectionResult|ResponseResult|ErrorResult"
+      },
+      {
+        "layer": 4,
+        "name": "Service Interface",
+        "description": "Stable API for app.py",
+        "contract": "EmotionServiceInterface / BehaviorServiceInterface"
+      },
+      {
+        "layer": 5,
+        "name": "Application Layer",
+        "description": "Current FastAPI app",
+        "contract": "HTTP endpoints"
+      }
+    ],
+    "integration_points": {
+      "app_py": {
+        "injects": "Service Interface (layer 4)",
+        "receives": "StandardResult (layer 3 output)"
+      },
+      "capability_manager": {
+        "injects": "Adapter Wrapper (layer 2)",
+        "receives": "StandardResult via invoke()"
+      },
+      "isolation_sandbox": {
+        "injects": "Adapter Wrapper as Capability provider",
+        "receives": "StandardResult from capability.invoke()"
+      },
+      "semantic_router": {
+        "injects": "intent classification before layer 4",
+        "receives": "capability_id or method hint"
+      }
+    },
+    "rollback_architecture": {
+      "level_1": "disable Response Normalizer, pass-through adapter outputs",
+      "level_2": "disable Adapter Wrapper, restore direct engine imports",
+      "level_3": "disable Service Interface, restore legacy handlers"
+    }
+  },
+  "risk_of_change": {
+    "overall": "LOW",
+    "factors": [
+      "Core engines untouched",
+      "app.py changes limited to import resolution",
+      "Adapters are thin wrappers",
+      "Normalizer adds only schema conversion",
+      "Rollback possible at 3 independent levels"
+    ]
+  }
+}

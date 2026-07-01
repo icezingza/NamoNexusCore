@@ -1,0 +1,20 @@
+{
+  "checked_at": "2026-07-01T06:41:00Z",
+  "suite": "agent_stabilization",
+  "status": "PASS",
+  "passed": 6,
+  "failed": 0,
+  "results": [
+    {"case": "normal_input", "status": "success", "data": "ok", "meta": {"route": "task.route.normal", "source": "engine_str"}},
+    {"case": "empty_result_none", "status": "success", "data": "", "meta": {"route": "task.route.none", "source": "engine_none_fallback"}},
+    {"case": "string_result", "status": "success", "data": "legacy_string", "meta": {"route": "task.route.str", "source": "engine_str"}},
+    {"case": "invalid_input", "status": "error", "error": "invalid_input", "meta": {"route": "default", "source": "engine_str"}},
+    {"case": "exception_flow", "status": "error", "error": "engine_error", "meta": {"route": "task.route.exc", "source": "engine_str"}},
+    {"case": "router_failure_fallback", "status": "success", "data": "fallback_ok", "meta": {"route": "default", "source": "engine_str"}}
+  ],
+  "constraints": [
+    "NO_CORE_MODIFICATIONS",
+    "NO_RUNTIME_CHANGES",
+    "NO_SOURCE_REWRITE"
+  ]
+}

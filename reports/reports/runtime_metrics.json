@@ -1,0 +1,28 @@
+{
+  "repository": "https://github.com/icezingza/NaMo_Forbidden_Archive",
+  "started_at": "2026-06-30T23:00:18Z",
+  "finished_at": "2026-06-30T23:00:18Z",
+  "preflight": {
+    "python_runtime": true,
+    "git_available": true,
+    "mercurial_available": false,
+    "ripgrep_available": true,
+    "network": false,
+    "filesystem_write": true
+  },
+  "preflight_passed": false,
+  "repo_accessible": false,
+  "analysis_mode": "preflight_only",
+  "failures": [
+    {
+      "step": "clone_or_open",
+      "root_cause": "Environment: network access is not reliably available in this Termux session",
+      "classification": "Environment",
+      "detail": {
+        "url": "https://github.com/icezingza/NaMo_Forbidden_Archive",
+        "attempted": true,
+        "evidence": "Failed; no validated source artifact available in this environment after preflight."
+      }
+    }
+  ]
+}

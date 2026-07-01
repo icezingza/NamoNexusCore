@@ -1,0 +1,6 @@
+{
+  "checked_at": "2026-06-30T23:00:18Z",
+  "manager_verified": true,
+  "invocations": [],
+  "note": "No live invocation executed to preserve analysis-only constraint and because repository state was unavailable."
+}

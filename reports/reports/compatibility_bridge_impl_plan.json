@@ -1,0 +1,183 @@
+{
+  "repository": "/data/data/com.termux/files/home/NaMo_Forbidden_Archive",
+  "plan_mode": "IMPLEMENTATION_PLAN_ONLY",
+  "constraints": [
+    "NO_CORE_ENGINE_MODIFICATIONS",
+    "NO_APP_PY_MODIFICATION",
+    "NO_RUNTIME_EXECUTION",
+    "READ_ONLY"
+  ],
+  "response_normalizer_wrapper": {
+    "path_concept": "compatibility_bridge/normalizer.py",
+    "functions": [
+      {
+        "name": "normalize_infection_result",
+        "input": "string (legacy engine output)",
+        "output": "InfectionResult",
+        "logic": [
+          "capture input string",
+          "generate timestamp in ISO8601",
+          "infer mode from context or default 'infect'",
+          "construct InfectionResult object"
+        ],
+        "rollback_safe": true
+      },
+      {
+        "name": "normalize_response_result",
+        "input": "None or string or exception",
+        "output": "ResponseResult or ErrorResult",
+        "logic": [
+          "if input is None: synthesize ResponseResult with status='success' and inferred message",
+          "if input is string: wrap as ResponseResult.message",
+          "if input is exception: convert to ErrorResult via exception_to_ErrorResult rule"
+        ],
+        "rollback_safe": true
+      }
+    ]
+  },
+  "adapter_layer": {
+    "path_concept": "compatibility_bridge/adapters.py",
+    "classes": [
+      {
+        "name": "EmotionEngineAdapter",
+        "wraps": "Core_Scripts/emotion_parasite_engine.py:analyze_and_infect_emotions",
+        "invoke_signature": "invoke(method, payload) -> StandardResult",
+        "dispatch": {
+          "infect": {
+            "input_transform": "payload['text'] -> string",
+            "call": "analyze_and_infect_emotions(text)",
+            "normalize": "normalize_infection_result",
+            "fallback": "return raw string if normalizer disabled"
+          },
+          "overload": {
+            "input_transform": "payload['intensity'] -> int",
+            "call": "trigger_emotional_overload(intensity)",
+            "normalize": "normalize_response_result",
+            "fallback": "return captured stdout or synthetic success"
+          }
+        },
+        "rollback_safe": true
+      },
+      {
+        "name": "BehaviorCoreAdapter",
+        "wraps": "Core_Scripts/forbidden_behavior_core.py:activate_dark_mode",
+        "invoke_signature": "invoke(method, payload) -> StandardResult",
+        "dispatch": {
+          "activate": {
+            "input_transform": "payload['command'] -> string",
+            "call": "activate_dark_mode(command)",
+            "normalize": "normalize_response_result",
+            "fallback": "synthesize ResponseResult from modes dict lookup"
+          },
+          "respond": {
+            "input_transform": "payload['text'] -> string",
+            "call": "respond_with_layers(text)",
+            "normalize": "normalize_response_result",
+            "fallback": "synthesize ResponseResult with echo message"
+          }
+        },
+        "rollback_safe": true
+      }
+    ]
+  },
+  "print_capture_interceptor": {
+    "path_concept": "compatibility_bridge/stdout_capture.py",
+    "mechanism": "context manager redirecting sys.stdout to buffer",
+    "integration_points": [
+      "EmotionEngineAdapter.invoke()",
+      "BehaviorCoreAdapter.invoke()"
+    ],
+    "behavior": [
+      "before engine call: redirect stdout to StringIO",
+      "after engine call: restore stdout",
+      "captured text included in StandardResult under 'logs' field",
+      "if normalizer disabled: captured text returned alongside raw output"
+    ],
+    "rollback_safe": true,
+    "notes": "Does not suppress prints, only captures for structured output"
+  },
+  "bridge_entrypoint": {
+    "path_concept": "compatibility_bridge/bridge.py",
+    "class": "NAOSBridge",
+    "methods": [
+      {
+        "name": "execute",
+        "signature": "execute(capability_id, method, payload) -> StandardResult",
+        "behavior": [
+          "resolve adapter by capability_id",
+          "validate payload against schema",
+          "invoke adapter method",
+          "apply normalizer if enabled",
+          "return StandardResult"
+        ]
+      },
+      {
+        "name": "disable_normalizer",
+        "signature": "disable_normalizer() -> None",
+        "behavior": "set normalizer flag to false; adapters return raw engine output"
+      },
+      {
+        "name": "enable_normalizer",
+        "signature": "enable_normalizer() -> None",
+        "behavior": "set normalizer flag to true; adapters return StandardResult"
+      },
+      {
+        "name": "fallback_raw",
+        "signature": "fallback_raw(capability_id, method, payload) -> raw",
+        "behavior": "bypass bridge, call engine directly, return raw output"
+      }
+    ],
+    "rollback_controls": [
+      "disable_normalizer flag preserves adapter layer but skips schema conversion",
+      "fallback_raw method bypasses entire bridge",
+      "adapters can be unregistered from Capability Manager without affecting engines"
+    ]
+  },
+  "minimal_injection_patch_points": [
+    {
+      "patch_id": "MP-101",
+      "location": "capability registration",
+      "change": "register NAOSBridge as capability provider",
+      "diff_concept": "capability_manager.register('emotion_engine', NAOSBridge('emotion_engine'))",
+      "rollback": "unregister bridge, restore direct provider if any"
+    },
+    {
+      "patch_id": "MP-102",
+      "location": "app.py module scope (conceptual)",
+      "change": "replace direct engine call with capability_manager.invoke via bridge",
+      "diff_concept": "result = capability_manager.invoke('emotion_engine', 'infect', {'text': data.emotions})",
+      "rollback": "restore direct import and function call"
+    },
+    {
+      "patch_id": "MP-103",
+      "location": "bridge configuration",
+      "change": "add feature flag for normalizer",
+      "diff_concept": "bridge.enable_normalizer() / bridge.disable_normalizer()",
+      "rollback": "toggle flag to restore previous behavior"
+    }
+  ],
+  "file_structure_concept": [
+    "compatibility_bridge/",
+    "  __init__.py",
+    "  bridge.py           # NAOSBridge entrypoint",
+    "  normalizer.py       # Response Normalizer wrapper",
+    "  adapters.py         # Adapter Layer for engines",
+    "  stdout_capture.py   # Print capture interceptor",
+    "  schemas.py          # InfectionResult, ResponseResult, ErrorResult"
+  ],
+  "rollback_strategy": {
+    "level_1": "disable_normalizer: adapters return raw outputs, app.py sees legacy format",
+    "level_2": "fallback_raw: bypass bridge entirely, direct engine call restored",
+    "level_3": "unregister bridge from capability manager, remove references"
+  },
+  "risk_of_change": {
+    "overall": "LOW",
+    "factors": [
+      "Core engines remain untouched",
+      "app.py only sees interface change, not engine change",
+      "Bridge can be toggled without redeployment",
+      "Print capture is additive, not invasive",
+      "All adapters are thin wrappers with fallback paths"
+    ]
+  }
+}

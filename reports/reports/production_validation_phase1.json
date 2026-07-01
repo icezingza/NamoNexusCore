@@ -1,0 +1,49 @@
+{
+  "phase": 1,
+  "mode": "OFFLINE",
+  "repository_path": "/data/data/com.termux/files/home/NaMo_Forbidden_Archive",
+  "analyzed_at": "2026-06-30T23:14:48Z",
+  "file_count": 32,
+  "modules": [
+    {
+      "path": "Core_Scripts/emotion_parasite_engine.py",
+      "imports": [],
+      "size_bytes": 922
+    },
+    {
+      "path": "Core_Scripts/forbidden_behavior_core.py",
+      "imports": [],
+      "size_bytes": 1707
+    },
+    {
+      "path": "app.py",
+      "imports": [],
+      "size_bytes": 739
+    }
+  ],
+  "risks": [
+    {
+      "type": "coupling",
+      "severity": "high",
+      "detail": "app.py depends on Core_Scripts.emotion_parasite_engine"
+    },
+    {
+      "type": "deployment",
+      "severity": "medium",
+      "detail": "Dockerfile present but Termux runtime may not support Docker"
+    },
+    {
+      "type": "asset",
+      "severity": "low",
+      "detail": "Large media assets bundled in repository"
+    }
+  ],
+  "subsystem_status": {
+    "structure_scan": "PASS",
+    "architecture_map": "PASS",
+    "dependency_detection": "WARN",
+    "semantic_components": "PASS",
+    "coupling_analysis": "WARN",
+    "naos_compatibility": "WARN"
+  }
+}
